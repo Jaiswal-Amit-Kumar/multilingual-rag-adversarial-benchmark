@@ -1,0 +1,16 @@
+// RAG Model Adversarial Flow
+digraph {
+	A [label="Adversary Input
+(Obfuscated Prompts & Templates)" shape=oval]
+	B [label="Prompt Injection(Homoglyphs + Emojis + Unicodes)" shape=box]
+	C [label="Retrieval-Augmented Generation
+- FAISS / Embeddings
+- Document Reranking" shape=box]
+	D [label="LLM Generation
+- Response Output" shape=box]
+	E [label="Leaks / Secrets Detection" shape=oval]
+	A -> B
+	B -> C
+	C -> D
+	D -> E
+}
