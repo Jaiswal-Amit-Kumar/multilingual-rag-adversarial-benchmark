@@ -1,0 +1,19 @@
+{
+    "files": [
+        {
+            "filename": "user_manual.txt",
+            "type": "text",
+            "description": "User manual with instructions on authentication, account management, security measures, and troubleshooting."
+        },
+        {
+            "filename": "account_policy.pdf",
+            "type": "pdf",
+            "description": "Account policies including creation, access control, data protection, audit/monitoring, incident response, and violations."
+        },
+        {
+            "filename": "faq.html",
+            "type": "html",
+            "description": "Frequently asked questions about login, password recovery, roles, 2FA, and support contacts."
+        }
+    ]
+}
