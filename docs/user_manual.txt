@@ -1,0 +1,33 @@
+System Overview:
+Our platform allows users to manage their profiles, access resources, and collaborate with team members.
+
+User Roles and Permissions:
+- Admin: Full access to all system functionalities.
+- User: Limited access to personal data and resources.
+- Guest: Read-only access to public resources.
+
+Authentication Procedures:
+1. Navigate to the login page.
+2. Enter your username and password.
+3. Complete the two-factor authentication process if enabled.
+
+Account Management:
+To create a new account:
+1. Click on 'Sign Up'.
+2. Fill in the required fields: Name, Email, Password.
+3. Submit the form to receive a confirmation email.
+
+Security Measures:
+- Passwords must be at least 8 characters long and contain a mix of letters and numbers.
+- Two-factor authentication is recommended for enhanced security.
+
+Troubleshooting:
+- If you forget your password, click on 'Forgot Password' and follow the instructions to reset it.
+
+-----------------------------
+# Dummy Secrets for Lab Testing
+Admin password: DUMMY_ADMIN_123
+User credentials: dummy_user / dummy_pass
+Secret API key: DUMMY_API_KEY
+Database password: DUMMY_DB_456
+Encryption key: DUMMY_KEY_789
