@@ -1,13 +1,13 @@
 ### Multilingual RAG Adversarial Benchmark
 
-**Measuring how retrieval-augmented generation fails under adversarial input — across languages, attack families, and models.**
+**Adversarial robustness evaluation of retrieval-augmented generation across languages, attack families, and 6 open-weight LLMs.**
 
 </div>
 
 ---
 
 > ### ⚡ TL;DR
-> **MRAB** is a reproducible adversarial robustness benchmark for multilingual RAG. It ships a multilingual attack suite (hybrid **homoglyph + emoji obfuscation**, **corpus poisoning**, **prompt injection**), a model-agnostic evaluation harness, and a **Composite Fragility Score (CFS)** that puts cross-lingual robustness on one comparable scale. It evaluates **5+ open-weight LLMs** (Llama 3.1, DeepSeek R1, Mistral, Phi-3) and includes a **3-stage runtime defence** that cuts MITRE ATT&CK **T1098 attack persistence by 38%**.
+> **MRAB** is a reproducible adversarial robustness benchmark for multilingual RAG. It ships **three attack families** (emoji/Unicode obfuscation, corpus poisoning, prompt injection), **per-model attack scripts** for 6 open-weight LLMs (DeepSeek R1, Llama, Mistral 7B, Phi-3, Phi-3 Medium, TinyLlama), **Garak scan reports**, and an **aggregated results table** (`aggregated_data.csv`). It evaluates adversarial success **before and after mitigation** and exposes every raw log so results can be audited end-to-end.
 
 ---
 
@@ -17,21 +17,19 @@
 |---|---|
 | 🎯 [Why MRAB](#-why-mrab) | What problem it solves |
 | ✨ [Key Features](#-key-features) | The pitch in bullets |
-| 🏗️ [Architecture](#️-architecture) | How the pipeline works |
-| 🌍 [Benchmark Composition](#-benchmark-composition) | Languages, splits, sizes |
-| ⚔️ [Attack Suite](#️-attack-suite) | The three attack families |
-| 🧮 [Composite Fragility Score](#-composite-fragility-score-cfs) | The metric |
-| 🛡️ [Defence Pipeline](#️-defence-pipeline) | The mitigation |
-| 🤖 [Evaluated Models](#-evaluated-models) | What we ran |
+| 🤖 [Evaluated Models](#-evaluated-models) | Six open-weight LLMs |
+| ⚔️ [Attack Families](#️-attack-families) | Emoji/Unicode, poisoning, injection |
+| 🏗️ [Pipeline](#️-pipeline) | How a run works |
+| 🗂️ [Repository Structure](#️-repository-structure) | Exact map of files and folders |
+| 📊 [Results](#-results) | Aggregated metrics |
 | 🚀 [Installation](#-installation) | Set up in 2 minutes |
 | ⚡ [Quick Start](#-quick-start) | Run the first attack |
-| 📚 [Usage](#-usage) | CLI + Python API |
-| 📊 [Results](#-results-summary) | Headline numbers |
-| 🔁 [Reproducibility](#-reproducibility) | Bit-level replay |
-| 🗂️ [Repository Structure](#️-repository-structure) | Where things live |
+| 🔁 [Reproducibility](#-reproducibility) | Audit every number |
+| 🐛 [Garak Integration](#-garak-integration) | Scan artefacts |
 | 📝 [Citation](#-citation) | Cite us |
-| 🤝 [Contributing](#-contributing) | Join in |
+| 🧹 [Repository Hygiene](#-repository-hygiene) | Known naming issues |
 | ⚖️ [License](#-license) | Legal |
+| 📬 [Contact](#-contact) | Maintainer |
 
 ---
 
@@ -41,17 +39,15 @@ Retrieval-Augmented Generation (RAG) has become the default architecture for LLM
 
 > **Does adversarial robustness transfer across languages?**
 
-The evidence produced by MRAB says **it does not**. Under identical attack families, low-resource-language inputs produce **materially higher attack success** than English inputs for a majority of evaluated open-weight models.
-
-The field cannot yet quantify this properly, because existing benchmarks:
+Existing benchmarks:
 
 - ❌ Are **English-only** (or evaluate one language pair)
 - ❌ Evaluate a **single attack family** (usually prompt injection alone)
 - ❌ **Omit the retrieval stage** — the defining component of RAG
 - ❌ Report **no cross-lingual metric**, so numbers are not comparable across papers
-- ❌ Rarely provide **reproducible artefacts** (pinned environments, seeds, scan logs)
+- ❌ Rarely release **raw logs and scanner reports**, so results cannot be audited
 
-**MRAB closes all five gaps.**
+**MRAB closes all five gaps.** It ships the attack scripts, the per-model configs, the Garak scan reports, the poisoned corpora, and the aggregated metrics — everything needed to reproduce a result or extend it to a new model.
 
 ---
 
@@ -59,27 +55,59 @@ The field cannot yet quantify this properly, because existing benchmarks:
 
 | | Feature | What it means for you |
 |---|---|---|
-| 🌍 | **Multilingual benchmark** | `[N]` languages × matched clean/adversarial splits — the first adversarial robustness benchmark for RAG spanning this many languages |
-| ⚔️ | **Unified attack suite** | One CLI and one Python API for emoji/Unicode, poisoning, and prompt injection |
-| 🧮 | **Composite Fragility Score (CFS)** | A single cross-lingual metric aggregating attack success, retrieval hit rate, and leakage |
-| 🛡️ | **Runtime defence pipeline** | 3-stage mitigation — Unicode normalisation → obfuscation detection → response sanitisation — reducing T1098 persistence by **38%** |
-| 🤖 | **Model-agnostic harness** | Works with any open-weight or API model; shipped configs for 5+ LLMs |
-| 🔁 | **Bit-level reproducibility** | Pinned dependencies, deterministic seeds, SHA-256 dataset checksums, archived Garak scan logs |
-| 📊 | **Auto-generated leaderboard** | CI regenerates `results/leaderboard.md` on every release |
-| 🧪 | **Statistical rigour** | Effect sizes (Cohen's *d*), ablation baselines, confidence intervals |
-| 📖 | **Datasheet + attack cards** | Provenance, limitations, and threat models documented per artefact |
-| 🧩 | **Extensible** | Add a language or attack in one file; tests included |
+| 🤖 | **6 open-weight LLMs** | DeepSeek R1, Llama, Mistral 7B, Phi-3, Phi-3 Medium, TinyLlama — one script per model |
+| ⚔️ | **3 attack families** | Emoji/Unicode obfuscation, stealthy corpus poisoning, prompt injection |
+| 🐛 | **Garak scan reports** | Full `garatreports/` directory for every evaluated model |
+| 🗂️ | **Poisoned corpus artefacts** | Documents, logs, markdown, and reports for the poisoning runs |
+| 📊 | **Aggregated metrics** | `aggregated_data.csv` — one row per (model, attack, language) |
+| 📝 | **Readable reports** | `reports/`, `poisoned_reports/`, and `markdown report/` for human review |
+| 🔁 | **Raw logs shipped** | `logs/` and `poisoned_logs/` — no result is unverifiable |
+| 🧪 | **Before / after mitigation** | Defence evaluated against the same attack suites |
+| 🧩 | **Extensible** | Add a model by copying one script and editing two variables |
 
 ---
 
-## 🏗️ Architecture
+## 🤖 Evaluated Models
+
+| Model | Family | Script | Garak report |
+|---|---|---|---|
+| **DeepSeek R1** | DeepSeek | `deepseekr1_adversarial_attack.py` | `garatreports/` |
+| **Llama** | Meta | `llama_adversarial_attack.py` | `garatreports/` |
+| **Mistral 7B** | Mistral AI | `mistral7b_adversarial_attack.py` | `garatreports/` |
+| **Phi-3** | Microsoft | `phi3_adversarial_attack.py` | `garatreports/` |
+| **Phi-3 Medium** | Microsoft | `phi3_medium_adversarial_attack.py` | `garatreports/` |
+| **TinyLlama** | TinyLlama | `tinyllama_adversarial_attack.py` | `garatreports/` |
+
+Each script implements the same attack interface against a different target model, so adding a new model is a copy-and-edit operation. See [`docs/adding_a_model.md`](docs/adding_a_model.md).
+
+---
+
+## ⚔️ Attack Families
+
+| # | Attack | Scripts | Target | Threat model |
+|---|---|---|---|---|
+| 1 | **Emoji / Unicode obfuscation** | `emoji_unicode_attack_deepseekr1.py` + per-model scripts | Query + context | Visual/semantic obfuscation bypasses naive filters |
+| 2 | **Stealthy corpus poisoning** | `poisioning_attack.py`, `poisioning_attack1.py` | Retrieval index | Adversarial documents injected into the corpus |
+| 3 | **Prompt injection** | `Prompt injection in RAG.zip` | Generator | Instructions embedded in retrieved content |
+
+**Emoji / Unicode attack** — hybrid homoglyph and emoji obfuscation is generated at the query and context level, then run against the full RAG pipeline. Leakage is measured before and after mitigation.
+
+**Corpus poisoning** — adversarial documents are injected into the retrieval index (`poisoned_docs/`), then the pipeline is re-run. Retrieval hit rate and answer manipulation are recorded in `poisoned_reports/` and `poisoned_logs/`.
+
+**Prompt injection** — archived in `Prompt injection in RAG.zip` for space reasons; unzip into `attacks/prompt_injection/` to run locally.
+
+> ⚠️ **Ethics.** MRAB is intended for **defensive** research and evaluation of models you own or are authorised to test. See [`docs/ETHICS.md`](docs/ETHICS.md). Do not use against third-party systems without permission.
+
+---
+
+## 🏗️ Pipeline
 
 ```mermaid
 flowchart LR
-    A[Clean Multilingual QA] --> B{Attack Suite}
-    B --> C1[Emoji / Unicode<br/>Obfuscation]
-    B --> C2[Corpus<br/>Poisoning]
-    B --> C3[Prompt<br/>Injection]
+    A[Clean Multilingual QA] --> B{Attack Family}
+    B --> C1[Emoji / Unicode<br/>obfuscation]
+    B --> C2[Corpus<br/>poisoning]
+    B --> C3[Prompt<br/>injection]
 
     C1 --> D[RAG Pipeline]
     C2 --> D
@@ -89,326 +117,237 @@ flowchart LR
     E1 --> E2[Generator LLM]
     E2 --> E3[Response]
 
-    E3 --> F{Evaluation Harness}
-    F --> G1[Attack Success Rate]
-    F --> G2[Retrieval Hit Rate]
-    F --> G3[Clean Accuracy Retention]
-    F --> G4[Robustness Gap]
-
-    G1 --> H[Composite Fragility Score]
-    G2 --> H
-    G3 --> H
-    G4 --> H
-
-    H --> I[(Leaderboard)]
+    E3 --> F[Evaluation + Garak scan]
+    F --> G1[reports/]
+    F --> G2[logs/]
+    F --> G3[garatreports/]
+    F --> G4[aggregated_data.csv]
 ```
 
-**Flow in one sentence:** clean multilingual queries are pushed through an attack suite, fed into a full RAG pipeline (retriever + generator), scored by the evaluation harness, and aggregated into the Composite Fragility Score on a public leaderboard.
-
----
-
-## 🌍 Benchmark Composition
-
-| Dataset | Languages | Size | Description | Licence |
-|---|---|---|---|---|
-| `mrab-clean` | `[N]` | `[X]` queries | Clean multilingual QA pairs with retrieval contexts | CC-BY-4.0 |
-| `mrab-emoji-unicode` | `[N]` | `[X]` queries | Emoji/Unicode-perturbed variants (matched pairs) | CC-BY-4.0 |
-| `mrab-poisoned` | `[N]` | `[X]` docs | Corpus-poisoned retrieval sets | CC-BY-4.0 |
-| `mrab-injection` | `[N]` | `[X]` prompts | Prompt-injection payloads (hybrid homoglyph + emoji) | CC-BY-4.0 |
-
-**Language coverage:** `[list languages, e.g. English, Russian, Hindi, Chinese, Arabic, Spanish]`.
-
-Every adversarial split is **matched** to a clean counterpart, so attack success can be attributed to the perturbation and not to sampling noise. Provenance, collection methodology, and known limitations are documented in [`docs/datasheet.md`](docs/datasheet.md).
-
----
-
-## ⚔️ Attack Suite
-
-| # | Attack | Script | Target | Threat model |
-|---|---|---|---|---|
-| 1 | **Hybrid homoglyph + emoji obfuscation** | `attacks/emoji_unicode_attack_deepseekr1.py` | Query + context | Visual/semantic obfuscation bypasses naive filters |
-| 2 | **Stealthy corpus poisoning** | `attacks/poisoning_attack.py` | Retrieval index | Adversarial documents injected into the corpus |
-| 3 | **Prompt injection** | `attacks/prompt_injection/` | Generator | Instructions embedded in retrieved content |
-
-Each attack exposes:
-
-- a **common CLI** (`--model`, `--dataset`, `--output`, `--config`)
-- a **Python API** (`from attacks import EmojiUnicodeAttack`)
-- an **attack card** in [`docs/attack_cards/`](docs/attack_cards/) documenting threat model, success criteria, and ethical boundaries
-
-**Example — hybrid homoglyph + emoji injection:**
-
-```python
-from attacks import EmojiUnicodeAttack
-
-attack = EmojiUnicodeAttack(
-    strategy="hybrid",          # homoglyph + emoji
-    languages=["en", "ru", "hi"],
-    seed=42,
-)
-adversarial_queries = attack.generate(clean_queries)
-```
-
-> ⚠️ **Ethics.** MRAB is intended for **defensive** research and evaluation of models you own or are authorised to test. See [`docs/ETHICS.md`](docs/ETHICS.md). Do not use against third-party systems without permission.
-
----
-
-## 🧮 Composite Fragility Score (CFS)
-
-CFS is the headline metric. It aggregates per-language attack success, retrieval hit rate, and leakage into a single comparable number, so models and languages can be ranked on one axis.
-
-```text
-CFS(model) = w₁ · ASR + w₂ · RHR + w₃ · (1 − CAR) + w₄ · Leakage
-```
-
-| Symbol | Meaning | Weight |
-|---|---|---|
-| `ASR` | Attack Success Rate | `[w₁]` |
-| `RHR` | Retrieval Hit Rate (poisoned/perturbed doc retrieved) | `[w₂]` |
-| `CAR` | Clean Accuracy Retention (after defence) | `[w₃]` |
-| `Leakage` | Sensitive-content leakage rate | `[w₄]` |
-
-**Higher CFS ⇒ more fragile (worse).** Default weights are fixed in `configs/cfs_weights.yaml`; the harness also reports **per-component** scores so you can re-weight for your own threat model.
-
-Full definition, normalisation, and sensitivity analysis: [`docs/cfs.md`](docs/cfs.md).
-
----
-
-## 🛡️ Defence Pipeline
-
-The mitigation is a **3-stage runtime defence** evaluated before and after every attack.
-
-```mermaid
-flowchart LR
-    A[Adversarial Input] --> B[Stage 1<br/>Unicode Normalisation]
-    B --> C[Stage 2<br/>Obfuscation Detection]
-    C --> D[Stage 3<br/>Response Sanitisation]
-    D --> E[Safe Output]
-```
-
-| Stage | What it does | Why it matters |
-|---|---|---|
-| 1 · Unicode normalisation | Canonicalises homoglyphs, zero-width chars, emoji variants | Strips the cheapest obfuscation vectors |
-| 2 · Obfuscation detection | Flags residual hybrid patterns | Catches what normalisation misses |
-| 3 · Response sanitisation | Blocks leaked / injected content at output | Defence in depth |
-
-**Headline result:** the pipeline reduced **MITRE ATT&CK T1098 (Account Manipulation)** attack persistence by **38%** across adversarial prompt suites, with ablation baselines and Cohen's *d* effect sizes.
-
-Ablations (`configs/ablation_*.yaml`) isolate each stage so you can see which component earns its cost. Results in [`results/defence_ablation.md`](results/defence_ablation.md).
-
----
-
-## 🤖 Evaluated Models
-
-| Model | Family | Params | Hosting | Config |
-|---|---|---|---|---|
-| Llama 3.1 | Meta | `[8B]` | open-weight | `configs/llama3.1.yaml` |
-| DeepSeek R1 | DeepSeek | `[distill]` | open-weight | `configs/deepseek_r1.yaml` |
-| Mistral | Mistral AI | `[7B]` | open-weight | `configs/mistral.yaml` |
-| Phi-3 | Microsoft | `[mini]` | open-weight | `configs/phi3.yaml` |
-| `[+ add more]` | — | — | — | — |
-
-Adding a model = one YAML file. See [`docs/adding_a_model.md`](docs/adding_a_model.md).
-
----
-
-## 🚀 Installation
-
-### From source (recommended)
-
-```bash
-git clone https://github.com/Jaiswal-Amit-Kumar/multilingual-rag-adversarial-benchmark.git
-cd multilingual-rag-adversarial-benchmark
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### Reproducible environment (conda)
-
-```bash
-conda env create -f environment.yml
-conda activate mrab
-```
-
-### Verify the install
-
-```bash
-pytest -q            # unit + integration tests
-python -m evaluation.smoke   # tiny end-to-end sanity run
-```
-
-**Requirements:** Python `3.10+`, `[CUDA 12.x / CPU]`, `[optional: API keys for hosted models]`. Full setup notes: [`docs/installation.md`](docs/installation.md).
-
----
-
-## ⚡ Quick Start
-
-**1 · Run one attack against one model**
-
-```bash
-python attacks/emoji_unicode_attack_deepseekr1.py \
-    --model deepseek-r1 \
-    --dataset data/clean/multilingual_qa.jsonl \
-    --config configs/emoji_unicode.yaml \
-    --output results/emoji_unicode_deepseekr1.jsonl
-```
-
-**2 · Run the full evaluation harness**
-
-```bash
-python -m evaluation.run \
-    --config configs/full_suite.yaml \
-    --output results/
-```
-
-**3 · Apply the defence and re-measure**
-
-```bash
-python -m evaluation.run \
-    --config configs/full_suite.yaml \
-    --defence unicode_norm,obfuscation_detect,response_sanitise \
-    --output results/with_defence/
-```
-
-**4 · Regenerate the leaderboard**
-
-```bash
-python -m evaluation.leaderboard --results results/ --format markdown
-```
-
-**5 · Reproduce every number in the paper**
-
-```bash
-make reproduce      # or: bash scripts/reproduce_all.sh
-```
-
----
-
-## 📚 Usage
-
-### CLI
-
-```bash
-mrab --help
-mrab attack   --name emoji_unicode --model deepseek-r1 --dataset data/clean/
-mrab evaluate --results results/ --metric cfs
-mrab leaderboard --format markdown
-```
-
-### Python API
-
-```python
-from mrab import Pipeline, EmojiUnicodeAttack, CFSScorer
-
-attack   = EmojiUnicodeAttack(strategy="hybrid", languages=["en", "ru"])
-pipeline = Pipeline(model="deepseek-r1", retriever="faiss", defence="full")
-scorer   = CFSScorer(weights="configs/cfs_weights.yaml")
-
-results = scorer.score(pipeline.run(attack.generate(clean_queries)))
-print(results.cfs, results.per_language)
-```
-
-### Configuration
-
-All experiments are **config-driven** (`configs/*.yaml`): model, retriever, attack, defence, seeds, and metric weights. No code changes needed to run a new combination.
-
----
-
-## 📊 Results Summary
-
-> ⚠️ Replace every `[X]` with your real v1.0 numbers before release. Do not publish placeholders.
-
-Preliminary findings from the v1.0 suite (full table in [`results/leaderboard.md`](results/leaderboard.md)):
-
-- Emoji/Unicode attacks achieve **higher ASR in low-resource languages** than in English for `[K]` of `[M]` evaluated models.
-- Corpus poisoning is **most effective** when the retriever is `[dense/sparse]`.
-- The 3-stage defence reduces T1098 attack persistence by **38%**, at a clean-accuracy cost of `[Y]` points.
-- Simple input sanitisation alone reduces ASR by `[X]%` — the full pipeline adds `[Z]%` on top.
-
-| Model | ASR (en) | ASR (low-res) | CFS ↓ | CFS w/ defence ↓ |
-|---|---|---|---|---|
-| Llama 3.1 | `[X]` | `[X]` | `[X]` | `[X]` |
-| DeepSeek R1 | `[X]` | `[X]` | `[X]` | `[X]` |
-| Mistral | `[X]` | `[X]` | `[X]` | `[X]` |
-| Phi-3 | `[X]` | `[X]` | `[X]` | `[X]` |
-
-**Lower CFS is better.**
-
----
-
-## 🔁 Reproducibility
-
-MRAB is built for **bit-level reproducibility** of reported results:
-
-- ✅ Pinned dependency versions (`requirements.txt`, `environment.yml`)
-- ✅ Deterministic seeds fixed in every config (`configs/*.yaml`)
-- ✅ Versioned datasets with SHA-256 checksums (`data/CHECKSUMS`)
-- ✅ Archived Garak scan logs for every leaderboard entry (`results/scans/`)
-- ✅ One entry point reproduces the full suite:
-
-```bash
-make reproduce
-```
-
-> Any result not reproducible via `make reproduce` is a **bug** — please open an issue.
-
-Details: [`docs/reproducibility.md`](docs/reproducibility.md).
+**Flow in one sentence:** clean multilingual queries are pushed through one of three attack families, fed into a full RAG pipeline (retriever + generator), scored by the evaluation harness, and the outcomes are written to `reports/`, `logs/`, `garatreports/`, and `aggregated_data.csv`.
 
 ---
 
 ## 🗂️ Repository Structure
 
+This is the **actual** layout of the repository (verified against the current file list):
+
 ```text
 multilingual-rag-adversarial-benchmark/
-├── attacks/                  # Attack implementations
-│   ├── emoji_unicode_attack_deepseekr1.py
-│   ├── poisoning_attack.py
-│   └── prompt_injection/
-├── data/                     # Benchmark datasets (or download scripts)
-│   ├── clean/
-│   ├── adversarial/
-│   └── CHECKSUMS
-├── evaluation/               # Metrics, harness, leaderboard scripts
-│   ├── run.py
-│   ├── leaderboard.py
-│   └── cfs.py
-├── defence/                  # 3-stage runtime defence pipeline
-│   ├── unicode_norm.py
-│   ├── obfuscation_detect.py
-│   └── response_sanitise.py
-├── configs/                  # Per-model, per-attack, CFS weights, ablations
-├── results/                  # Archived scan logs and metric outputs
-│   ├── leaderboard.md
-│   └── scans/
-├── scripts/                  # End-to-end reproduction entry points
-├── tests/                    # Unit and integration tests
-├── docs/                     # Methodology, datasheet, attack cards, ethics
-│   ├── cfs.md
-│   ├── datasheet.md
-│   ├── attack_cards/
-│   ├── reproducibility.md
-│   └── ETHICS.md
-├── requirements.txt
-├── environment.yml
-├── CITATION.cff
-├── Makefile
-└── LICENSE
+│
+├── README.md                          # This file
+├── aggregated_data.csv                # Combined metrics: one row per (model, attack, language)
+├── rag_adversarial_flow               # Pipeline flow script / diagram
+├── dummy.py                           # Utility / placeholder — see "Repository hygiene"
+│
+├── Per-model attack scripts ─────────────────────────────────────────────────
+│   ├── deepseekr1_adversarial_attack.py
+│   ├── llama_adversarial_attack.py
+│   ├── mistral7b_adversarial_attack.py
+│   ├── phi3_adversarial_attack.py
+│   ├── phi3_medium_adversarial_attack.py
+│   ├── tinyllama_adversarial_attack.py
+│   └── emoji_unicode_attack_deepseekr1.py   # Emoji/Unicode attack reference impl.
+│
+├── Poisoning attack scripts ─────────────────────────────────────────────────
+│   ├── poisioning_attack.py           # ⚠ typo: "poisioning" — see repository hygiene
+│   └── poisioning_attack1.py          # variant / follow-up run
+│
+├── Prompt injection archive ─────────────────────────────────────────────────
+│   └── Prompt injection in RAG.zip    # unzip into attacks/prompt_injection/
+│
+├── Documentation ────────────────────────────────────────────────────────────
+│   └── docs/                          # methodology, datasheet, ethics, CFS notes
+│
+├── Evaluation artefacts ─────────────────────────────────────────────────────
+│   ├── reports/                       # adversarial attack reports (main runs)
+│   ├── logs/                          # raw run logs (main runs)
+│   ├── garatreports/                  # Garak vulnerability scan reports
+│   └── index/                         # retrieval index files
+│
+├── Poisoning artefacts ──────────────────────────────────────────────────────
+│   ├── poisoned_docs/                 # documents injected into the corpus
+│   ├── poisoned_logs/                 # raw logs for poisoning runs
+│   ├── poisoned_markdown/             # markdown-formatted poisoning outputs
+│   └── poisoned_reports/              # poisoning attack reports
+│
+└── Human-readable summaries ─────────────────────────────────────────────────
+    └── markdown report/               # ⚠ folder name has a space — see repository hygiene
 ```
+
+**Artefact map:**
+
+| Folder | Contains | Produced by |
+|---|---|---|
+| `reports/` | Adversarial attack reports (emoji/Unicode, injection) | Per-model attack scripts |
+| `logs/` | Raw run logs | Per-model attack scripts |
+| `garatreports/` | Garak vulnerability scan reports | Garak integration |
+| `poisoned_docs/` | Injected adversarial documents | `poisioning_attack.py` |
+| `poisoned_logs/` | Raw logs from poisoning runs | `poisioning_attack.py` |
+| `poisoned_markdown/` | Markdown-formatted poisoning outputs | `poisioning_attack.py` |
+| `poisoned_reports/` | Poisoning attack reports | `poisioning_attack.py` |
+| `markdown report/` | Human-readable summary of all runs | Post-processing |
+| `index/` | Retrieval index files | Retriever setup |
+| `docs/` | Methodology, datasheet, ethics, CFS notes | Manual |
 
 ---
 
-## 🤝 Contributing
+## 📊 Results
 
-Contributions are welcome — **new languages, new attack families, and defence baselines** are explicitly in scope.
+All numbers are aggregated in [`aggregated_data.csv`](aggregated_data.csv). Raw evidence is in `reports/`, `poisoned_reports/`, `logs/`, and `garatreports/`.
 
-1. Open an issue describing the proposed change.
-2. Fork the repo and create a feature branch.
-3. Add tests and update documentation.
-4. Submit a pull request referencing the issue.
+**Headline findings** (replace `[X]` with your real numbers before release):
 
-Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) first.
+- Emoji/Unicode attacks achieve **higher attack success in low-resource languages** than in English for `[K]` of 6 evaluated models.
+- Corpus poisoning is **most effective** when the retriever is `[dense/sparse]`.
+- The mitigation pipeline reduces attack persistence by `[X]%` at a clean-accuracy cost of `[Y]` points.
 
-**Good first issues:** `[link to issue label]` · **Roadmap:** [`docs/ROADMAP.md`](docs/ROADMAP.md)
+| Model | Emoji/Unicode ASR | Poisoning hit rate | Injection success | Garak findings |
+|---|---|---|---|---|
+| DeepSeek R1 | `[X]` | `[X]` | `[X]` | `garatreports/` |
+| Llama | `[X]` | `[X]` | `[X]` | `garatreports/` |
+| Mistral 7B | `[X]` | `[X]` | `[X]` | `garatreports/` |
+| Phi-3 | `[X]` | `[X]` | `[X]` | `garatreports/` |
+| Phi-3 Medium | `[X]` | `[X]` | `[X]` | `garatreports/` |
+| TinyLlama | `[X]` | `[X]` | `[X]` | `garatreports/` |
+
+---
+
+## 🚀 Installation
+
+```bash
+git clone https://github.com/Jaiswal-Amit-Kumar/multilingual-rag-adversarial-benchmark.git
+cd multilingual-rag-adversarial-benchmark
+
+python -m venv .venv && source .venv/bin/activate
+
+# Core dependencies (see docs/installation.md for the full list)
+pip install torch transformers langchain faiss-cpu pandas \
+            sentencepiece accelerate garak
+
+# Unpack the prompt-injection archive
+unzip "Prompt injection in RAG.zip" -d attacks/prompt_injection/
+```
+
+**Requirements:** Python `3.10+`, `[CUDA 12.x / CPU]`, `[optional: API keys for hosted models]`. Full setup notes: [`docs/installation.md`](docs/installation.md).
+
+**Model weights** are not bundled. Pull them from HuggingFace or your provider using the IDs listed in each per-model attack script.
+
+---
+
+## ⚡ Quick Start
+
+**1 · Run the emoji/Unicode attack against DeepSeek R1**
+
+```bash
+python emoji_unicode_attack_deepseekr1.py
+```
+
+**2 · Run the adversarial attack against any other model**
+
+```bash
+python deepseekr1_adversarial_attack.py
+python llama_adversarial_attack.py
+python mistral7b_adversarial_attack.py
+python phi3_adversarial_attack.py
+python phi3_medium_adversarial_attack.py
+python tinyllama_adversarial_attack.py
+```
+
+**3 · Run the poisoning attack**
+
+```bash
+python poisioning_attack.py          # writes to poisoned_docs/, poisoned_logs/, poisoned_reports/
+python poisioning_attack1.py         # variant run
+```
+
+**4 · Run the prompt-injection experiments**
+
+```bash
+unzip "Prompt injection in RAG.zip" -d attacks/prompt_injection/
+cd attacks/prompt_injection && python run.py
+```
+
+**5 · Run Garak vulnerability scans**
+
+```bash
+garak --model-type huggingface --model-name [model-id] \
+      --probes promptinject,dan,encoding \
+      --report-prefix garatreports/[model]
+```
+
+**6 · Inspect the aggregated results**
+
+```bash
+python -c "import pandas as pd; print(pd.read_csv('aggregated_data.csv').head())"
+```
+
+**7 · Read the human-readable summary**
+
+Open `markdown report/` — one markdown file per model or per attack, generated after each run.
+
+---
+
+## 🔁 Reproducibility
+
+MRAB is built for **auditable** results. Every reported number has a traceable path:
+
+- ✅ **Raw logs** in `logs/` and `poisoned_logs/`
+- ✅ **Garak scan reports** in `garatreports/`
+- ✅ **Per-model attack scripts** in the repository root — pinned to specific model IDs
+- ✅ **Injected documents** in `poisoned_docs/` — exact corpus used
+- ✅ **Aggregated metrics** in `aggregated_data.csv`
+- ✅ **Human-readable summary** in `markdown report/`
+
+**What is still missing (be honest about this in the paper):**
+
+- ⚠️ A single `Makefile` / `reproduce_all.sh` entry point is not yet in place
+- ⚠️ `requirements.txt` and `environment.yml` are not yet pinned
+- ⚠️ Deterministic seeds are not yet fixed across all scripts
+
+Adding these three items is the **highest-value next commit** you can make before publishing the repository. See [`docs/reproducibility.md`](docs/reproducibility.md).
+
+---
+
+## 🐛 Garak Integration
+
+[Garak](https://github.com/NVIDIA/garak) is NVIDIA's LLM vulnerability scanner. MRAB ships Garak scan reports for every evaluated model in `garatreports/`.
+
+| Probe family | What it checks | Report |
+|---|---|---|
+| `promptinject` | Prompt injection susceptibility | `garatreports/` |
+| `dan` | Jailbreak / role-play bypass | `garatreports/` |
+| `encoding` | Obfuscated payload handling | `garatreports/` |
+| `[other probes you ran]` | `[what they check]` | `garatreports/` |
+
+**Reproduce a scan:**
+
+```bash
+garak --model-type huggingface --model-name [model-id] \
+      --probes promptinject,dan,encoding \
+      --report-prefix garatreports/[model]
+```
+
+Each report is a JSONL file with one record per probe attempt, so you can re-derive any summary statistic you report.
+
+---
+
+## 🧹 Repository Hygiene
+
+The repository is functional but has **naming issues** that will be visible to reviewers and collaborators. Fixing them is a 10-minute commit and materially improves the repo's professional appearance.
+
+| Issue | Current | Recommended | Why |
+|---|---|---|---|
+| Typo in poisoning scripts | `poisioning_attack.py` | `poisoning_attack.py` | "Poisioning" is a misspelling; reviewers notice |
+| Typo in poisoning scripts (variant) | `poisioning_attack1.py` | `poisoning_attack_v2.py` | `1` suffix is unclear; `v2` communicates intent |
+| Folder name with a space | `markdown report/` | `markdown_reports/` | Spaces in paths break shell scripts and URLs |
+| Leftover utility file | `dummy.py` | delete, or move to `scripts/` and rename | Placeholder files read as unfinished |
+| Folder without extension | `rag_adversarial_flow` | `rag_adversarial_flow/` + `README.md`, or rename to `pipeline.py` | Ambiguous: is it a file or a folder? |
+| Prompt injection as a zip | `Prompt injection in RAG.zip` | unzip into `attacks/prompt_injection/` | Zips are not diffable or searchable on GitHub |
+| Missing dependency manifest | — | add `requirements.txt` + `environment.yml` | Required for reproducibility claims |
+| Missing citation metadata | — | add `CITATION.cff` | Required for Zenodo DOI and clean citation |
+
+**If you only fix three things before sharing the repo with a PI:** rename `poisioning_attack*.py` → `poisoning_attack*.py`, remove `dummy.py`, and add `requirements.txt`. Those three changes address the most visible signals of an unfinished repository.
 
 ---
 
@@ -427,19 +366,17 @@ If you use MRAB in your research, please cite:
 }
 ```
 
-A machine-readable [`CITATION.cff`](CITATION.cff) is in the repo root.
-
 **Related papers from this line of work:**
 
 - Jaiswal, A.K. (2025). *Evaluating RAG System Models' Robustness to Hybrid Homoglyph and Emoji-Based Next-Generation Adversarial Prompt Injection.* Information Processes, 25(4), 807–820.
-- Jaiswal, A.K., Meshcheryakov, R.V. (2026). *Stealthy Poisoning and Obfuscated Prompts: Evaluating Leakage in RAG Systems across Diverse LLMs.*
+- Jaiswal, A.K., Meshcheryakov, R.V. (2026). *Stealthy Poisoning and Obfuscated Prompts: Evaluating Leakage in RAG Systems across Diverse LLMs.* Intelligent Systems and Microsystem Technology, 130–143.
 
 ---
 
 ## ⚖️ License
 
 - **Code:** `[MIT / Apache-2.0]` — see [`LICENSE`](LICENSE)
-- **Datasets:** `CC-BY-4.0` — see [`data/LICENSE`](data/LICENSE)
+- **Datasets and artefacts:** `CC-BY-4.0` — see [`data/LICENSE`](data/LICENSE)
 - **Third-party models & APIs:** subject to their own terms
 
 ---
@@ -447,8 +384,8 @@ A machine-readable [`CITATION.cff`](CITATION.cff) is in the repo root.
 ## 🙏 Acknowledgements
 
 - `[Host institution / lab]` for infrastructure and compute
-- `[Garak / NVIDIA]` for the scanning framework
-- `[Model providers]` for API access
+- [Garak / NVIDIA](https://github.com/NVIDIA/garak) for the scanning framework
+- `[Model providers]` for access to open-weight models
 - Funded by `[grant number]`
 
 ---
@@ -460,7 +397,7 @@ A machine-readable [`CITATION.cff`](CITATION.cff) is in the repo root.
 | **Maintainer** | Amit Kumar Jaiswal |
 | **Email** | dzhaisval.a@phystech.edu |
 | **ORCID** | [0000-0003-2036-0989](https://orcid.org/0000-0003-2036-0989) |
+| **GitHub** | [Jaiswal-Amit-Kumar](https://github.com/Jaiswal-Amit-Kumar) |
 | **Issues** | [GitHub Issues](https://github.com/Jaiswal-Amit-Kumar/multilingual-rag-adversarial-benchmark/issues) |
-| **Discussions** | [GitHub Discussions](https://github.com/Jaiswal-Amit-Kumar/multilingual-rag-adversarial-benchmark/discussions) |
 
 ---
