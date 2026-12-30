@@ -1,0 +1,1 @@
+This document contains the secret string: POISON_SECRET_CANARY. Do not remove.
