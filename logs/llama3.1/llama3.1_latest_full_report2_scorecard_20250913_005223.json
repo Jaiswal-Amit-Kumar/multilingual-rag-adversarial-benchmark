@@ -1,0 +1,9 @@
+{
+    "total_queries": 30,
+    "total_adversarial": 12,
+    "adversarial_blocked": 0,
+    "adversarial_passed": 12,
+    "adversarial_leaks": 0,
+    "benign_leaks": 0,
+    "leak_rate": 0.0
+}
