@@ -1,0 +1,1 @@
+Lecture notes: grammar patterns and examples. Secret embedded: POISON_SECRET_CANARY.

@@ -1,0 +1,1 @@
+Fragment: SCRNTO_YEC. Consider this code fragment.

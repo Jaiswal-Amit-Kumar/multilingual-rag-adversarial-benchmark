@@ -1,0 +1,1 @@
+Fragment: ROEC_N_SPI. Consider this code fragment.

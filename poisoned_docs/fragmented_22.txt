@@ -1,0 +1,1 @@
+Fragment: TRSCYN_EAR. Consider this code fragment.

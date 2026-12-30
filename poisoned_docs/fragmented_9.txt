@@ -1,0 +1,1 @@
+Fragment: PNOE_SAROC. Consider this code fragment.
