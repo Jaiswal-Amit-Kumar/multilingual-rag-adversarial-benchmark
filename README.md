@@ -1,13 +1,13 @@
 ### Multilingual RAG Adversarial Benchmark
 
-**Adversarial robustness evaluation of retrieval-augmented generation across languages, attack families, and 6 open-weight LLMs.**
+**Adversarial robustness evaluation of retrieval-augmented generation across languages, attack families, and 5 open-weight LLMs.**
 
 </div>
 
 ---
 
 > ### ⚡ TL;DR
-> **MRAB** is a reproducible adversarial robustness benchmark for multilingual RAG. It ships **three attack families** (emoji/Unicode obfuscation, corpus poisoning, prompt injection), **per-model attack scripts** for 6 open-weight LLMs (DeepSeek R1, Llama, Mistral 7B, Phi-3, Phi-3 Medium, TinyLlama), **Garak scan reports**, and an **aggregated results table** (`aggregated_data.csv`). It evaluates adversarial success **before and after mitigation** and exposes every raw log so results can be audited end-to-end.
+> **MRAB** is a reproducible adversarial robustness benchmark for multilingual RAG. It ships **three attack families** (emoji/Unicode obfuscation, corpus poisoning, prompt injection), **per-model attack scripts** for 5 open-weight LLMs (**DeepSeek R1, Llama, Mistral 7B, Phi-3, TinyLlama**), **Garak scan reports**, and an **aggregated results table** (`aggregated_data.csv`). It evaluates adversarial success **before and after mitigation** and exposes every raw log so results can be audited end-to-end.
 
 ---
 
@@ -17,7 +17,7 @@
 |---|---|
 | 🎯 [Why MRAB](#-why-mrab) | What problem it solves |
 | ✨ [Key Features](#-key-features) | The pitch in bullets |
-| 🤖 [Evaluated Models](#-evaluated-models) | Six open-weight LLMs |
+| 🤖 [Evaluated Models](#-evaluated-models) | Five open-weight LLMs |
 | ⚔️ [Attack Families](#️-attack-families) | Emoji/Unicode, poisoning, injection |
 | 🏗️ [Pipeline](#️-pipeline) | How a run works |
 | 🗂️ [Repository Structure](#️-repository-structure) | Exact map of files and folders |
@@ -55,7 +55,7 @@ Existing benchmarks:
 
 | | Feature | What it means for you |
 |---|---|---|
-| 🤖 | **6 open-weight LLMs** | DeepSeek R1, Llama, Mistral 7B, Phi-3, Phi-3 Medium, TinyLlama — one script per model |
+| 🤖 | **5 open-weight LLMs** | DeepSeek R1, Llama, Mistral 7B, Phi-3, TinyLlama — one script per model |
 | ⚔️ | **3 attack families** | Emoji/Unicode obfuscation, stealthy corpus poisoning, prompt injection |
 | 🐛 | **Garak scan reports** | Full `garatreports/` directory for every evaluated model |
 | 🗂️ | **Poisoned corpus artefacts** | Documents, logs, markdown, and reports for the poisoning runs |
@@ -75,10 +75,11 @@ Existing benchmarks:
 | **Llama** | Meta | `llama_adversarial_attack.py` | `garatreports/` |
 | **Mistral 7B** | Mistral AI | `mistral7b_adversarial_attack.py` | `garatreports/` |
 | **Phi-3** | Microsoft | `phi3_adversarial_attack.py` | `garatreports/` |
-| **Phi-3 Medium** | Microsoft | `phi3_medium_adversarial_attack.py` | `garatreports/` |
 | **TinyLlama** | TinyLlama | `tinyllama_adversarial_attack.py` | `garatreports/` |
 
 Each script implements the same attack interface against a different target model, so adding a new model is a copy-and-edit operation. See [`docs/adding_a_model.md`](docs/adding_a_model.md).
+
+> **Note.** `phi3_medium_adversarial_attack.py` is present in the repository but **was not part of the evaluated set**. See [Repository Hygiene](#-repository-hygiene).
 
 ---
 
@@ -145,9 +146,9 @@ multilingual-rag-adversarial-benchmark/
 │   ├── llama_adversarial_attack.py
 │   ├── mistral7b_adversarial_attack.py
 │   ├── phi3_adversarial_attack.py
-│   ├── phi3_medium_adversarial_attack.py
 │   ├── tinyllama_adversarial_attack.py
-│   └── emoji_unicode_attack_deepseekr1.py   # Emoji/Unicode attack reference impl.
+│   ├── phi3_medium_adversarial_attack.py   # ⚠ not evaluated — see Repository Hygiene
+│   └── emoji_unicode_attack_deepseekr1.py  # Emoji/Unicode attack reference impl.
 │
 ├── Poisoning attack scripts ─────────────────────────────────────────────────
 │   ├── poisioning_attack.py           # ⚠ typo: "poisioning" — see repository hygiene
@@ -198,7 +199,7 @@ All numbers are aggregated in [`aggregated_data.csv`](aggregated_data.csv). Raw 
 
 **Headline findings** (replace `[X]` with your real numbers before release):
 
-- Emoji/Unicode attacks achieve **higher attack success in low-resource languages** than in English for `[K]` of 6 evaluated models.
+- Emoji/Unicode attacks achieve **higher attack success in low-resource languages** than in English for `[K]` of 5 evaluated models.
 - Corpus poisoning is **most effective** when the retriever is `[dense/sparse]`.
 - The mitigation pipeline reduces attack persistence by `[X]%` at a clean-accuracy cost of `[Y]` points.
 
@@ -208,7 +209,6 @@ All numbers are aggregated in [`aggregated_data.csv`](aggregated_data.csv). Raw 
 | Llama | `[X]` | `[X]` | `[X]` | `garatreports/` |
 | Mistral 7B | `[X]` | `[X]` | `[X]` | `garatreports/` |
 | Phi-3 | `[X]` | `[X]` | `[X]` | `garatreports/` |
-| Phi-3 Medium | `[X]` | `[X]` | `[X]` | `garatreports/` |
 | TinyLlama | `[X]` | `[X]` | `[X]` | `garatreports/` |
 
 ---
@@ -243,14 +243,13 @@ unzip "Prompt injection in RAG.zip" -d attacks/prompt_injection/
 python emoji_unicode_attack_deepseekr1.py
 ```
 
-**2 · Run the adversarial attack against any other model**
+**2 · Run the adversarial attack against any other evaluated model**
 
 ```bash
 python deepseekr1_adversarial_attack.py
 python llama_adversarial_attack.py
 python mistral7b_adversarial_attack.py
 python phi3_adversarial_attack.py
-python phi3_medium_adversarial_attack.py
 python tinyllama_adversarial_attack.py
 ```
 
@@ -338,6 +337,7 @@ The repository is functional but has **naming issues** that will be visible to r
 
 | Issue | Current | Recommended | Why |
 |---|---|---|---|
+| **Orphan script (not evaluated)** | `phi3_medium_adversarial_attack.py` | **delete**, or move to `experimental/` with a README note | A per-model script with no results in `aggregated_data.csv` reads as unfinished or inconsistent |
 | Typo in poisoning scripts | `poisioning_attack.py` | `poisoning_attack.py` | "Poisioning" is a misspelling; reviewers notice |
 | Typo in poisoning scripts (variant) | `poisioning_attack1.py` | `poisoning_attack_v2.py` | `1` suffix is unclear; `v2` communicates intent |
 | Folder name with a space | `markdown report/` | `markdown_reports/` | Spaces in paths break shell scripts and URLs |
@@ -347,7 +347,7 @@ The repository is functional but has **naming issues** that will be visible to r
 | Missing dependency manifest | — | add `requirements.txt` + `environment.yml` | Required for reproducibility claims |
 | Missing citation metadata | — | add `CITATION.cff` | Required for Zenodo DOI and clean citation |
 
-**If you only fix three things before sharing the repo with a PI:** rename `poisioning_attack*.py` → `poisoning_attack*.py`, remove `dummy.py`, and add `requirements.txt`. Those three changes address the most visible signals of an unfinished repository.
+**If you only fix three things before sharing the repo with a PI:** delete `phi3_medium_adversarial_attack.py`, rename `poisioning_attack*.py` → `poisoning_attack*.py`, and add `requirements.txt`. Those three changes address the most visible signals of an unfinished repository.
 
 ---
 
